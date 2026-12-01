@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: eneba-api
+    runtime: go
+    rootDir: backend
+    buildCommand: go build -tags netgo -ldflags '-s -w' -o app
+    startCommand: ./app
+    healthCheckPath: /api/db/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REQUIRE_DATABASE
+        value: "true"
+
+  - type: web
+    name: eneba-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # This matches the API service name above. Change it if you rename the service
+      # or attach a custom domain to the API.
+      - type: rewrite
+        source: /api/*
+        destination: https://eneba-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
