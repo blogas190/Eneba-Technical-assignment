@@ -97,6 +97,8 @@ For a safe Render deployment:
 
 The checked-in `backend/.env.example` is only a local-development template. Render injects `DATABASE_URL` and `PORT` at runtime, and the repository `.gitignore` excludes real `.env` files.
 
+The frontend uses `VITE_API_BASE_URL` through `frontend/src/api.ts`. Leave it set to `/api` on Render: the static service forwards that same-origin path to `eneba-api`. Local Vite development also uses `/api`, with `frontend/vite.config.ts` proxying it to `http://localhost:8080`. The optional template is `frontend/.env.example`; do not put database credentials in frontend environment variables.
+
 Signed-in users can open `/profile` to update their account. Birth date and phone number are optional during profile updates and are saved as empty database values when omitted. Username is display-only and cannot be changed. Email changes use a separate `/change-email` page with current-password verification. The username menu reveals a Log out button on hover. Personal profile changes, order history, and game-key reveals require the current password. Password changes use a separate `/change-password` page with current-password verification. Checkout uses the already signed-in account without asking for the password again; the customer confirms the existing platform and region shown for each cart item. Orders are stored in `game_orders` and `game_order_items`, with one `order_history` row per customer/game purchase linking `order_id`, `customer_id`, and `game_id`; keys are only returned after the customer confirms the purchased platform and region. Completed checkout displays the order ID.
 
 ## Build verification
